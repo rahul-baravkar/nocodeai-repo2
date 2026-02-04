@@ -1,0 +1,15 @@
+export const QUERY_KEYS = {
+  AI_MODEL: {
+    LIST: 'AI_MODEL_LIST',
+    SINGLE: 'AI_MODEL_SINGLE',
+  },
+
+  EMBEDDING_MODEL: {
+    LIST: 'EMBEDDING_MODEL_LIST',
+    SINGLE: 'EMBEDDING_MODEL_SINGLE',
+  },
+
+  PROJECT: {
+    SINGLE: 'PROJECT_SINGLE',
+  },
+}

@@ -1,0 +1,2010 @@
+# Project Service - Complete API cURL Commands
+
+## Base URL
+```
+http://localhost:8080
+```
+
+## Authentication
+All protected endpoints require authentication token:
+```bash
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+## Common Headers
+```bash
+-H "Content-Type: application/json"
+-H "X-Request-ID: unique-request-id"  # Optional
+```
+
+---
+
+## Health Check
+
+### GET /health
+```bash
+curl -X GET "http://localhost:8080/health"
+```
+
+---
+
+## Projects
+
+### POST /api/v1/projects - Create Project
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "My Project",
+    "slug": "my-project",
+    "description": "Project description",
+    "aiPersona": "helpful assistant",
+    "tags": ["tag1", "tag2"],
+    "settings": {
+      "theme": "dark"
+    },
+    "metadata": {
+      "custom": "value"
+    }
+  }'
+```
+
+### GET /api/v1/projects - List Projects
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects?limit=20&offset=0&organization_id=123" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id - Get Project by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id - Update Project
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Project Name",
+    "description": "Updated description",
+    "status": "active",
+    "tags": ["updated", "tags"]
+  }'
+```
+
+### DELETE /api/v1/projects/:id - Delete Project
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Categories
+
+### POST /api/v1/projects/:id/categories - Create Category
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/categories" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Engineering",
+    "code": "ENG",
+    "description": "Engineering category",
+    "categoryType": "department",
+    "color": "#FF5733"
+  }'
+```
+
+### GET /api/v1/projects/:id/categories - List Categories
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/categories?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/categories/:id - Get Category by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/categories/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/categories/:id - Update Category
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/categories/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Category Name",
+    "description": "Updated description",
+    "color": "#33FF57"
+  }'
+```
+
+### DELETE /api/v1/projects/:id/categories/:id - Delete Category
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/categories/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Database Configurations
+
+### POST /api/v1/projects/:id/databases - Create Database Configuration
+
+#### PostgreSQL Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "PostgreSQL Production Database",
+    "databaseType": "postgresql",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 5432,
+      "database": "mydb",
+      "sslMode": "require",
+      "timezone": "UTC"
+    },
+    "credentials": "postgresql://user:password@localhost:5432/mydb",
+    "syncEnabled": true,
+    "syncFrequency": "0 */6 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true,
+      "cron": "0 */6 * * *"
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production",
+      "version": "14.0"
+    }
+  }'
+```
+
+#### MySQL Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "MySQL Production Database",
+    "databaseType": "mysql",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 3306,
+      "database": "mydb",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_unicode_ci",
+      "parseTime": true,
+      "loc": "UTC"
+    },
+    "credentials": "mysql://user:password@tcp(localhost:3306)/mydb?charset=utf8mb4&parseTime=True&loc=UTC",
+    "syncEnabled": true,
+    "syncFrequency": "0 */4 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": false,
+    "metadata": {
+      "environment": "production",
+      "version": "8.0"
+    }
+  }'
+```
+
+#### MongoDB Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "MongoDB Production Database",
+    "databaseType": "mongodb",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 27017,
+      "database": "mydb",
+      "authSource": "admin",
+      "replicaSet": "rs0",
+      "readPreference": "primary"
+    },
+    "credentials": "mongodb://user:password@localhost:27017/mydb?authSource=admin",
+    "syncEnabled": true,
+    "syncFrequency": "0 */6 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production",
+      "version": "6.0",
+      "collections": ["users", "orders", "products"]
+    }
+  }'
+```
+
+#### Google Drive Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Google Drive Documents",
+    "databaseType": "gdrive",
+    "connectionConfig": {
+      "clientId": "your-client-id.apps.googleusercontent.com",
+      "clientSecret": "your-client-secret",
+      "redirectUri": "http://localhost:8080/oauth/callback",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "folderIds": ["folder-id-1", "folder-id-2"],
+      "fileTypes": ["application/pdf", "application/vnd.google-apps.document", "application/vnd.google-apps.spreadsheet"]
+    },
+    "credentials": "{\"access_token\":\"ya29.a0...\",\"refresh_token\":\"1//...\",\"token_type\":\"Bearer\",\"expiry\":\"2024-01-01T00:00:00Z\"}",
+    "syncEnabled": true,
+    "syncFrequency": "0 */12 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production",
+      "supportedFormats": ["pdf", "docx", "xlsx", "pptx"],
+      "maxFileSize": "100MB"
+    }
+  }'
+```
+
+#### Amazon S3 Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Amazon S3 Bucket",
+    "databaseType": "s3",
+    "connectionConfig": {
+      "region": "us-east-1",
+      "bucket": "my-bucket-name",
+      "prefix": "documents/",
+      "endpoint": "https://s3.amazonaws.com",
+      "forcePathStyle": false,
+      "sse": "AES256"
+    },
+    "credentials": "{\"accessKeyId\":\"AKIA...\",\"secretAccessKey\":\"...\",\"sessionToken\":\"...\"}",
+    "syncEnabled": true,
+    "syncFrequency": "0 */6 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production",
+      "supportedFormats": ["pdf", "docx", "txt", "csv"],
+      "maxFileSize": "500MB"
+    }
+  }'
+```
+
+#### Azure Blob Storage Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Azure Blob Storage",
+    "databaseType": "azure_blob",
+    "connectionConfig": {
+      "accountName": "mystorageaccount",
+      "containerName": "documents",
+      "endpoint": "https://mystorageaccount.blob.core.windows.net",
+      "prefix": "folder/"
+    },
+    "credentials": "DefaultEndpointsProtocol=https;AccountName=mystorageaccount;AccountKey=...;EndpointSuffix=core.windows.net",
+    "syncEnabled": true,
+    "syncFrequency": "0 */6 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production"
+    }
+  }'
+```
+
+#### Qdrant Vector Database Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Qdrant Vector Database",
+    "databaseType": "qdrant",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 6333,
+      "grpcPort": 6334,
+      "useTLS": false,
+      "timeout": 30,
+      "collectionName": "documents"
+    },
+    "credentials": "your-api-key-here",
+    "syncEnabled": false,
+    "enableRAG": true,
+    "enableKnowledgeGraph": false,
+    "metadata": {
+      "environment": "production",
+      "dimensions": 1536,
+      "distanceMetric": "cosine",
+      "version": "1.7.0"
+    }
+  }'
+```
+
+#### Pinecone Vector Database Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Pinecone Vector Database",
+    "databaseType": "pinecone",
+    "connectionConfig": {
+      "environment": "us-west1-gcp",
+      "indexName": "my-index",
+      "projectName": "my-project",
+      "namespace": "production"
+    },
+    "credentials": "your-api-key-here",
+    "syncEnabled": false,
+    "enableRAG": true,
+    "enableKnowledgeGraph": false,
+    "metadata": {
+      "environment": "production",
+      "dimensions": 1536,
+      "metric": "cosine",
+      "podType": "s1.x1"
+    }
+  }'
+```
+
+#### Weaviate Vector Database Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Weaviate Vector Database",
+    "databaseType": "weaviate",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 8080,
+      "scheme": "http",
+      "class": "Document",
+      "timeout": 30
+    },
+    "credentials": "your-api-key-here",
+    "syncEnabled": false,
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production",
+      "version": "1.22.0",
+      "vectorizer": "text2vec-openai"
+    }
+  }'
+```
+
+#### Chroma Vector Database Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Chroma Vector Database",
+    "databaseType": "chroma",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 8000,
+      "collectionName": "documents",
+      "tenant": "default",
+      "database": "default"
+    },
+    "credentials": "your-api-key-here",
+    "syncEnabled": false,
+    "enableRAG": true,
+    "enableKnowledgeGraph": false,
+    "metadata": {
+      "environment": "production",
+      "version": "0.4.0"
+    }
+  }'
+```
+
+#### Milvus Vector Database Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Milvus Vector Database",
+    "databaseType": "milvus",
+    "connectionConfig": {
+      "host": "localhost",
+      "port": 19530,
+      "database": "default",
+      "collectionName": "documents",
+      "timeout": 30
+    },
+    "credentials": "root:Milvus",
+    "syncEnabled": false,
+    "enableRAG": true,
+    "enableKnowledgeGraph": false,
+    "metadata": {
+      "environment": "production",
+      "version": "2.3.0",
+      "metricType": "L2"
+    }
+  }'
+```
+
+#### Dropbox Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Dropbox Documents",
+    "databaseType": "dropbox",
+    "connectionConfig": {
+      "appKey": "your-app-key",
+      "appSecret": "your-app-secret",
+      "redirectUri": "http://localhost:8080/oauth/callback",
+      "folderPath": "/Documents",
+      "fileTypes": [".pdf", ".docx", ".txt"]
+    },
+    "credentials": "{\"access_token\":\"...\",\"refresh_token\":\"...\",\"token_type\":\"bearer\",\"expires_in\":14400}",
+    "syncEnabled": true,
+    "syncFrequency": "0 */12 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production"
+    }
+  }'
+```
+
+#### OneDrive Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/databases" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Microsoft OneDrive",
+    "databaseType": "onedrive",
+    "connectionConfig": {
+      "clientId": "your-client-id",
+      "clientSecret": "your-client-secret",
+      "tenantId": "your-tenant-id",
+      "redirectUri": "http://localhost:8080/oauth/callback",
+      "scopes": ["Files.Read.All", "Sites.Read.All"],
+      "driveId": "drive-id-here",
+      "folderPath": "/Documents"
+    },
+    "credentials": "{\"access_token\":\"...\",\"refresh_token\":\"...\",\"token_type\":\"Bearer\",\"expires_in\":3600}",
+    "syncEnabled": true,
+    "syncFrequency": "0 */12 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "enableRAG": true,
+    "enableKnowledgeGraph": true,
+    "metadata": {
+      "environment": "production"
+    }
+  }'
+```
+
+#### Database Type Notes
+
+**SQL Databases:**
+- `postgresql` - PostgreSQL database
+- `mysql` - MySQL/MariaDB database
+- `sqlserver` - Microsoft SQL Server
+- `oracle` - Oracle Database
+- `sqlite` - SQLite database
+
+**NoSQL Databases:**
+- `mongodb` - MongoDB database
+- `cassandra` - Apache Cassandra
+- `dynamodb` - Amazon DynamoDB
+- `couchdb` - Apache CouchDB
+
+**Document Stores & Cloud Storage:**
+- `gdrive` - Google Drive
+- `s3` - Amazon S3
+- `azure_blob` - Azure Blob Storage
+- `dropbox` - Dropbox
+- `onedrive` - Microsoft OneDrive
+
+**Vector Databases:**
+- `qdrant` - Qdrant vector database
+- `pinecone` - Pinecone vector database
+- `weaviate` - Weaviate vector database
+- `chroma` - Chroma vector database
+- `milvus` - Milvus vector database
+
+**Connection Config Fields:**
+- SQL databases typically require: `host`, `port`, `database`, `sslMode`
+- MongoDB requires: `host`, `port`, `database`, `authSource`, `replicaSet`
+- Cloud storage requires: `region`, `bucket/container`, `endpoint`
+- Vector databases require: `host`, `port`, `collectionName`
+- OAuth-based services (Google Drive, Dropbox, OneDrive) require: `clientId`, `clientSecret`, `redirectUri`, `scopes`
+
+**Credentials Format:**
+- SQL databases: Connection string (e.g., `postgresql://user:pass@host:port/db`)
+- MongoDB: Connection string (e.g., `mongodb://user:pass@host:port/db`)
+- Cloud storage: JSON with access keys or connection string
+- OAuth services: JSON with `access_token`, `refresh_token`, `token_type`, `expires_in`
+- Vector databases: API key string
+
+**Sync Frequency:**
+- `realtime` - Sync immediately when changes detected
+- `hourly` - Sync every hour
+- `daily` - Sync once per day
+- `weekly` - Sync once per week
+- Cron expression: `"0 */6 * * *"` (every 6 hours)
+
+### GET /api/v1/projects/:id/databases - List Database Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/databases?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/databases/:id - Get Database Configuration by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/databases/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/databases/:id - Update Database Configuration
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/databases/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Database Name",
+    "syncEnabled": false,
+    "status": "inactive"
+  }'
+```
+
+### DELETE /api/v1/projects/:id/databases/:id - Delete Database Configuration
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/databases/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Source-Destination Mappings
+
+### POST /api/v1/projects/:id/source-destinations - Create Source-Destination Mapping
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/source-destinations" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "sourceConfigId": 456,
+    "destinationType": "vector_db",
+    "destinationConfigId": 789,
+    "destinationConfig": {
+      "collectionName": "documents",
+      "indexName": "vector_index"
+    },
+    "syncEnabled": true,
+    "syncFrequency": "0 */6 * * *",
+    "schedulerConfig": {
+      "timezone": "UTC",
+      "enabled": true
+    },
+    "syncMode": "incremental",
+    "filterConfig": {
+      "tables": ["users", "orders"],
+      "schemas": ["public"]
+    },
+    "transformConfig": {
+      "excludeColumns": ["password", "ssn"],
+      "renameColumns": {
+        "old_name": "new_name"
+      }
+    },
+    "metadata": {
+      "description": "Sync users and orders to vector database"
+    }
+  }'
+```
+
+**Request Fields:**
+- `sourceConfigId` (required) - ID of the source database configuration
+- `destinationType` (required) - Type: "vector_db", "graph_db", "data_lake"
+- `destinationConfigId` (optional) - ID of destination configuration if exists
+- `destinationConfig` (optional) - Configuration for destination if not using existing config
+- `syncEnabled` (optional) - Whether sync is enabled (default: true)
+- `syncFrequency` (optional) - Cron expression or frequency string
+- `schedulerConfig` (optional) - Scheduler configuration (timezone, cron, etc.)
+- `syncMode` (optional) - "full", "incremental", "schema_only" (default: "incremental")
+- `filterConfig` (optional) - Filter configuration (tables, schemas, etc.)
+- `transformConfig` (optional) - Transform configuration (exclude columns, rename, etc.)
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/source-destinations - List Source-Destination Mappings
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/source-destinations?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/source-destinations/:id - Get Source-Destination Mapping by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/source-destinations/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/databases/:id/destinations - Get Destinations by Source Config
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/databases/456/destinations" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/source-destinations/:id - Update Source-Destination Mapping
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/source-destinations/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "syncEnabled": false,
+    "syncMode": "full",
+    "filterConfig": {
+      "tables": ["users"]
+    },
+    "status": "inactive"
+  }'
+```
+
+### DELETE /api/v1/projects/:id/source-destinations/:id - Delete Source-Destination Mapping
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/source-destinations/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Project Configurations
+
+### POST /api/v1/projects/:id/configs - Create Project Configuration
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/configs" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "configKey": "ai_settings",
+    "configValue": {
+      "model": "gpt-4",
+      "temperature": 0.7
+    },
+    "isActive": true
+  }'
+```
+
+### GET /api/v1/projects/:id/configs - List Project Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/configs?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/configs/active - Get Active Configuration
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/configs/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/configs/:id - Get Configuration by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/configs/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/configs/:id - Update Configuration
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/configs/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "configValue": {
+      "model": "gpt-4-turbo",
+      "temperature": 0.8
+    },
+    "isActive": true
+  }'
+```
+
+### DELETE /api/v1/projects/:id/configs/:id - Delete Configuration
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/configs/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## AI Actors
+
+### POST /api/v1/projects/:id/actors - Create AI Actor
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/actors" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "actorType": "query_builder",
+    "name": "SQL Query Builder",
+    "description": "Builds SQL queries from natural language",
+    "responsibility": "Convert user requests to SQL queries",
+    "tools": ["sql_generator", "schema_analyzer"],
+    "configJson": {
+      "maxQueryLength": 1000,
+      "allowedOperations": ["SELECT", "JOIN"],
+      "timeout": 30,
+      "maxResults": 1000
+    },
+    "isActive": true
+  }'
+```
+
+**Request Fields:**
+- `actorType` (required) - Type of actor (e.g., "query_builder", "synthesis", "supervisor")
+- `name` (required) - Name of the actor
+- `description` (optional) - Description of the actor
+- `responsibility` (required) - What the actor is responsible for
+- `tools` (optional) - Array of tool names the actor can use
+- `configJson` (optional) - Configuration JSON for the actor
+- `isActive` (optional) - Whether the actor is active (default: true)
+
+### GET /api/v1/projects/:id/actors - List AI Actors
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/actors?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/actors/:id - Get AI Actor by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/actors/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/actors/:id - Update AI Actor
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/actors/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Actor Name",
+    "description": "Updated description",
+    "isActive": false
+  }'
+```
+
+### DELETE /api/v1/projects/:id/actors/:id - Delete AI Actor
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/actors/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Prompts
+
+### POST /api/v1/projects/:id/prompts - Create Prompt
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/prompts" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "actorId": 456,
+    "name": "SQL Query Prompt",
+    "description": "Prompt for generating SQL queries",
+    "template": "Convert the following request to SQL: {{request}}. Use schema: {{schema}}",
+    "variables": [
+      {
+        "name": "request",
+        "type": "string",
+        "required": true,
+        "default": null,
+        "description": "User request in natural language"
+      },
+      {
+        "name": "schema",
+        "type": "string",
+        "required": false,
+        "default": "public",
+        "description": "Database schema name"
+      }
+    ],
+    "category": "query",
+    "tags": ["sql", "query", "database"],
+    "examples": [
+      {
+        "input": "Get all users",
+        "output": "SELECT * FROM users"
+      },
+      {
+        "input": "Get users by email",
+        "output": "SELECT * FROM users WHERE email = ?"
+      }
+    ],
+    "isActive": true,
+    "isPublic": false
+  }'
+```
+
+**Request Fields:**
+- `actorId` (optional) - ID of the AI actor this prompt is associated with
+- `name` (required) - Name of the prompt
+- `description` (optional) - Description of the prompt
+- `template` (required) - Prompt template with variables in {{variable}} format
+- `variables` (optional) - Array of PromptVariable objects:
+  - `name` - Variable name
+  - `type` - Variable type (string, number, boolean, etc.)
+  - `required` - Whether variable is required
+  - `default` - Default value (optional)
+  - `description` - Variable description (optional)
+- `category` (optional) - Category of the prompt
+- `tags` (optional) - Array of tags
+- `examples` (optional) - Array of FewShotExample objects:
+  - `input` - Example input
+  - `output` - Example output
+- `isActive` (optional) - Whether prompt is active (default: true)
+- `isPublic` (optional) - Whether prompt is public (default: false)
+
+### GET /api/v1/projects/:id/prompts - List Prompts
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/prompts?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/prompts/:id - Get Prompt by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/prompts/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/prompts/:id - Update Prompt
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/prompts/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "template": "Updated template: {{request}}",
+    "isActive": false
+  }'
+```
+
+### DELETE /api/v1/projects/:id/prompts/:id - Delete Prompt
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/prompts/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/prompts/public - Get Public Prompts
+```bash
+curl -X GET "http://localhost:8080/api/v1/prompts/public?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Deployments
+
+### POST /api/v1/projects/:id/deployments - Create Deployment
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/deployments" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "environment": "production",
+    "configId": 456,
+    "version": "1.0.0",
+    "endpointUrl": "https://api.example.com/v1",
+    "metadata": {
+      "replicas": 3,
+      "resources": {
+        "cpu": "2",
+        "memory": "4Gi"
+      },
+      "region": "us-east-1"
+    }
+  }'
+```
+
+**Request Fields:**
+- `environment` (required) - Deployment environment (e.g., "production", "staging", "development")
+- `configId` (optional) - ID of the project configuration to use
+- `version` (required) - Version string for the deployment
+- `endpointUrl` (optional) - Endpoint URL for the deployment
+- `metadata` (optional) - Additional metadata (replicas, resources, region, etc.)
+
+### GET /api/v1/projects/:id/deployments - List Deployments
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/deployments?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/deployments/active - Get Active Deployment
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/deployments/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/deployments/:id - Get Deployment by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/deployments/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/deployments/:id - Update Deployment
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/deployments/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "status": "active",
+    "endpointUrl": "https://api.example.com/v1",
+    "errorMessage": null,
+    "metadata": {
+      "replicas": 3
+    }
+  }'
+```
+
+**Request Fields:**
+- `status` (optional) - Status: "pending", "active", "failed", "rolled_back"
+- `endpointUrl` (optional) - Updated endpoint URL
+- `errorMessage` (optional) - Error message if deployment failed
+- `metadata` (optional) - Updated metadata
+
+### DELETE /api/v1/projects/:id/deployments/:id - Delete Deployment
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/deployments/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Permissions
+
+### POST /api/v1/projects/:id/permissions - Create Permission
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/permissions" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "userID": 789,
+    "roleID": 101,
+    "permissions": ["read", "write"],
+    "resourceType": "project",
+    "resourceID": 123
+  }'
+```
+
+### GET /api/v1/projects/:id/permissions - List Permissions
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/permissions?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/permissions/:id - Get Permission by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/permissions/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/permissions/:id - Update Permission
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/permissions/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "permissions": ["read", "write", "delete"]
+  }'
+```
+
+### DELETE /api/v1/projects/:id/permissions/:id - Delete Permission
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/permissions/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Activities
+
+### POST /api/v1/projects/:id/activities - Create Activity
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/activities" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "action": "created",
+    "resourceType": "project",
+    "resourceID": "123",
+    "description": "Project created",
+    "metadata": {
+      "ip": "192.168.1.1"
+    }
+  }'
+```
+
+### GET /api/v1/projects/:id/activities - List Activities
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/activities?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/activities/:id - Get Activity by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/activities/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/activities/resource/:resourceType - Get Activities by Resource Type
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/activities/resource/project?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Table Category Mappings
+
+### POST /api/v1/projects/:id/table-category-mappings - Create Table Category Mapping
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/table-category-mappings" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "databaseConfigId": 456,
+    "categoryId": 789,
+    "tableName": "users",
+    "schemaName": "public",
+    "collectionName": null,
+    "metadata": {
+      "description": "Users table mapping",
+      "syncPriority": "high"
+    }
+  }'
+```
+
+**Request Fields:**
+- `databaseConfigId` (required) - ID of the database configuration
+- `categoryId` (required) - ID of the category
+- `tableName` (required) - Name of the table
+- `schemaName` (optional) - Schema name (for SQL databases)
+- `collectionName` (optional) - Collection name (for NoSQL databases like MongoDB)
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/table-category-mappings - List Table Category Mappings
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/table-category-mappings?databaseConfigId=456&limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+**Query Parameters:**
+- `databaseConfigId` (required) - Filter by database configuration ID
+- `limit` (optional) - Number of results (default: 50)
+- `offset` (optional) - Offset for pagination (default: 0)
+
+### GET /api/v1/projects/:id/table-category-mappings/:id - Get Mapping by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/table-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/table-category-mappings/:id - Update Mapping
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/table-category-mappings/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "categoryId": 999,
+    "schemaName": "production",
+    "collectionName": "users_collection",
+    "metadata": {
+      "updated": true
+    }
+  }'
+```
+
+**Request Fields:**
+- `categoryId` (optional) - Update category ID
+- `schemaName` (optional) - Update schema name
+- `collectionName` (optional) - Update collection name
+- `metadata` (optional) - Update metadata
+
+### DELETE /api/v1/projects/:id/table-category-mappings/:id - Delete Mapping
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/table-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Document Entity Category Mappings
+
+### POST /api/v1/projects/:id/document-entity-category-mappings - Create Document Entity Category Mapping
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/document-entity-category-mappings" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "projectId": 123,
+    "entityId": "entity-123",
+    "entityType": "document",
+    "categoryId": 789,
+    "graphNodeId": "node-456",
+    "metadata": {
+      "source": "google_drive",
+      "fileId": "file-abc123"
+    }
+  }'
+```
+
+**Request Fields:**
+- `projectId` (required) - Project ID (must match URL parameter)
+- `entityId` (required) - Entity ID (document ID, file ID, etc.)
+- `entityType` (required) - Type of entity (e.g., "document", "file", "node")
+- `categoryId` (required) - ID of the category
+- `graphNodeId` (optional) - Graph node ID if entity is in knowledge graph
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/document-entity-category-mappings - List Mappings
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/document-entity-category-mappings?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/document-entity-category-mappings/:id - Get Mapping by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/document-entity-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/document-entity-category-mappings/:id - Update Mapping
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/document-entity-category-mappings/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "categoryId": 999,
+    "graphNodeId": "node-789",
+    "metadata": {
+      "updated": true
+    }
+  }'
+```
+
+**Request Fields:**
+- `categoryId` (optional) - Update category ID
+- `graphNodeId` (optional) - Update graph node ID
+- `metadata` (optional) - Update metadata
+
+### DELETE /api/v1/projects/:id/document-entity-category-mappings/:id - Delete Mapping
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/document-entity-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Role Category Mappings
+
+### POST /api/v1/projects/:id/role-category-mappings - Create Role Category Mapping
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/role-category-mappings" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "projectId": 123,
+    "roleId": 101,
+    "categoryId": 789,
+    "accessLevel": "read",
+    "expiresAt": "2025-12-31T23:59:59Z",
+    "metadata": {
+      "grantedReason": "Project access",
+      "notes": "Read-only access to engineering category"
+    }
+  }'
+```
+
+**Request Fields:**
+- `projectId` (required) - Project ID (must match URL parameter)
+- `roleId` (required) - ID of the role
+- `categoryId` (required) - ID of the category
+- `accessLevel` (required) - Access level: "read", "write", "admin"
+- `expiresAt` (optional) - Expiration date/time (ISO 8601 format)
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/role-category-mappings - List Mappings
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/role-category-mappings?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/role-category-mappings/:id - Get Mapping by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/role-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/role-category-mappings/by-role - Get Mappings by Role ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/role-category-mappings/by-role?roleID=101" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/role-category-mappings/by-category - Get Mappings by Category ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/role-category-mappings/by-category?categoryID=789" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/role-category-mappings/:id - Update Mapping
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/role-category-mappings/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "accessLevel": "write",
+    "expiresAt": "2026-12-31T23:59:59Z",
+    "metadata": {
+      "updated": true
+    }
+  }'
+```
+
+**Request Fields:**
+- `accessLevel` (optional) - Update access level: "read", "write", "admin"
+- `expiresAt` (optional) - Update expiration date/time (ISO 8601 format)
+- `metadata` (optional) - Update metadata
+
+### DELETE /api/v1/projects/:id/role-category-mappings/:id - Delete Mapping
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/role-category-mappings/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## AI Model Configurations
+
+### POST /api/v1/projects/:id/ai-models - Create AI Model Configuration
+See detailed example in `AI_MODEL_CONFIG_CURL_EXAMPLE.md`
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/ai-models" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "isPrimary": true,
+    "name": "GPT-4o Production",
+    "provider": "openai",
+    "modelName": "gpt-4o",
+    "apiKey": "sk-your-api-key",
+    "baseUrl": "https://api.openai.com/v1",
+    "temperature": 0.7,
+    "maxTokens": 2000,
+    "status": "active",
+    "metadata": {
+      "id": "model-config-001",
+      "modelName": "gpt-4o",
+      "provider": "openai",
+      "category": "llm",
+      "capabilities": ["text", "vision", "json", "function_calling"],
+      "endpoint": {
+        "baseURL": "https://api.openai.com/v1",
+        "path": "/chat/completions",
+        "apiVersion": "v1"
+      },
+      "authentication": {
+        "type": "api_key",
+        "apiKey": "sk-your-api-key",
+        "headerName": "Authorization",
+        "prefix": "Bearer"
+      },
+      "modelParams": {
+        "temperature": 0.7,
+        "topP": 1.0,
+        "maxTokens": 2000,
+        "frequencyPenalty": 0,
+        "presencePenalty": 0
+      },
+      "timeouts": {
+        "connectionMs": 5000,
+        "readMs": 60000
+      },
+      "rateLimit": {
+        "requestsPerMinute": 60,
+        "tokensPerMinute": 90000
+      },
+      "retryPolicy": {
+        "maxRetries": 3,
+        "backoffStrategy": "exponential"
+      },
+      "observability": {
+        "enableTracing": true,
+        "logPrompts": false,
+        "logResponses": false
+      },
+      "rbac": {
+        "allowedRoles": ["admin", "ai-agent"],
+        "categories": ["agile", "engineering", "analytics"]
+      },
+      "isActive": true
+    }
+  }'
+```
+
+### GET /api/v1/projects/:id/ai-models - List AI Model Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/ai-models?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/ai-models/active - Get Active AI Model Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/ai-models/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/ai-models/:id - Get AI Model Configuration by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/ai-models/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/ai-models/:id - Update AI Model Configuration
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/ai-models/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "temperature": 0.8,
+    "maxTokens": 3000,
+    "status": "inactive"
+  }'
+```
+
+### DELETE /api/v1/projects/:id/ai-models/:id - Delete AI Model Configuration
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/ai-models/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Embedding Model Configurations
+
+### POST /api/v1/projects/:id/embedding-models - Create Embedding Model Configuration
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/embedding-models" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "OpenAI Embeddings",
+    "provider": "openai",
+    "modelName": "text-embedding-ada-002",
+    "apiKey": "sk-your-api-key",
+    "baseUrl": "https://api.openai.com/v1",
+    "dimensions": 1536,
+    "isActive": true
+  }'
+```
+
+### GET /api/v1/projects/:id/embedding-models - List Embedding Model Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/embedding-models?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/embedding-models/active - Get Active Embedding Models
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/embedding-models/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/embedding-models/:id - Get Embedding Model by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/embedding-models/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/embedding-models/:id - Update Embedding Model
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/embedding-models/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "isActive": false
+  }'
+```
+
+### DELETE /api/v1/projects/:id/embedding-models/:id - Delete Embedding Model
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/embedding-models/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Output Formats
+
+### POST /api/v1/projects/:id/output-formats - Create Output Format
+
+#### JSON Format Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/output-formats" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "JSON",
+    "formatType": "json",
+    "templateConfig": {
+      "template": "{{#each results}}{{this}}{{/each}}"
+    },
+    "schemaConfig": {
+      "type": "object",
+      "properties": {
+        "result": {"type": "string"},
+        "data": {"type": "array"}
+      }
+    },
+    "dashboardConfig": null,
+    "codeConfig": null,
+    "isDefault": true,
+    "status": "active",
+    "metadata": {
+      "description": "Standard JSON output format"
+    }
+  }'
+```
+
+#### Dashboard Format Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/output-formats" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Dashboard",
+    "formatType": "dashboard",
+    "templateConfig": null,
+    "schemaConfig": null,
+    "dashboardConfig": {
+      "type": "chart",
+      "chartType": "bar",
+      "xAxis": "category",
+      "yAxis": "value",
+      "colors": ["#FF5733", "#33FF57", "#3357FF"]
+    },
+    "codeConfig": null,
+    "isDefault": false,
+    "status": "active",
+    "metadata": {
+      "description": "Bar chart dashboard format"
+    }
+  }'
+```
+
+#### Code Format Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/output-formats" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Python Code",
+    "formatType": "code",
+    "templateConfig": null,
+    "schemaConfig": null,
+    "dashboardConfig": null,
+    "codeConfig": {
+      "language": "python",
+      "template": "result = {{result}}",
+      "imports": ["json", "pandas"],
+      "style": "pep8"
+    },
+    "isDefault": false,
+    "status": "active",
+    "metadata": {
+      "description": "Python code output format"
+    }
+  }'
+```
+
+**Request Fields:**
+- `name` (required) - Name of the output format (must be unique per project)
+- `formatType` (required) - Type: "json", "dashboard", "code", etc.
+- `templateConfig` (optional) - Template configuration (for templated outputs)
+- `schemaConfig` (optional) - Schema configuration (JSON schema, etc.)
+- `dashboardConfig` (optional) - Dashboard configuration (chart type, axes, etc.)
+- `codeConfig` (optional) - Code generation configuration (language, template, imports, etc.)
+- `isDefault` (optional) - Whether this is the default format (default: false)
+- `status` (optional) - Status: "active", "inactive" (default: "active")
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/output-formats - List Output Formats
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/output-formats?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/output-formats/default - Get Default Output Format
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/output-formats/default" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/output-formats/:id - Get Output Format by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/output-formats/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/output-formats/:id - Update Output Format
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/output-formats/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated JSON Format",
+    "formatType": "json",
+    "schemaConfig": {
+      "type": "object",
+      "properties": {
+        "result": {"type": "string"},
+        "timestamp": {"type": "string", "format": "date-time"}
+      }
+    },
+    "isDefault": true,
+    "status": "active"
+  }'
+```
+
+**Request Fields:** (all optional)
+- `name` - Update name
+- `formatType` - Update format type
+- `templateConfig` - Update template configuration
+- `schemaConfig` - Update schema configuration
+- `dashboardConfig` - Update dashboard configuration
+- `codeConfig` - Update code configuration
+- `isDefault` - Set as default (will unset other defaults)
+- `status` - Update status
+- `metadata` - Update metadata
+
+### DELETE /api/v1/projects/:id/output-formats/:id - Delete Output Format
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/output-formats/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Graph RAG Configurations
+
+### POST /api/v1/projects/:id/graph-rag - Create Graph RAG Configuration
+
+#### Neo4j Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/graph-rag" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Neo4j Knowledge Graph",
+    "databaseType": "neo4j",
+    "url": "bolt://localhost:7687",
+    "username": "neo4j",
+    "password": "your-password",
+    "databaseName": "neo4j",
+    "connectionPoolSize": 50,
+    "connectionTimeout": 30,
+    "sslEnabled": false,
+    "sslConfig": {},
+    "queryTimeout": 60,
+    "retryConfig": {
+      "maxRetries": 3,
+      "backoffStrategy": "exponential"
+    },
+    "status": "active",
+    "metadata": {
+      "version": "5.0",
+      "description": "Production Neo4j instance"
+    }
+  }'
+```
+
+**Request Fields:**
+- `name` (required) - Name of the Graph RAG configuration
+- `databaseType` (required) - Database type (e.g., "neo4j")
+- `url` (required) - Connection URL
+- `username` (optional) - Username for authentication
+- `password` (required) - Password (will be encrypted)
+- `databaseName` (optional) - Database name
+- `connectionPoolSize` (optional) - Connection pool size (default: varies by database)
+- `connectionTimeout` (optional) - Connection timeout in seconds
+- `sslEnabled` (optional) - Whether SSL is enabled (default: false)
+- `sslConfig` (optional) - SSL configuration
+- `queryTimeout` (optional) - Query timeout in seconds
+- `retryConfig` (optional) - Retry configuration
+- `status` (optional) - Status: "active", "inactive" (default: "active")
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/graph-rag - List Graph RAG Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/graph-rag?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/graph-rag/active - Get Active Graph RAG Configuration
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/graph-rag/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/graph-rag/:id - Get Graph RAG Configuration by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/graph-rag/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/graph-rag/:id - Update Graph RAG Configuration
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/graph-rag/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Neo4j Config",
+    "url": "bolt://new-host:7687",
+    "password": "new-password",
+    "connectionPoolSize": 100,
+    "sslEnabled": true,
+    "status": "active"
+  }'
+```
+
+**Request Fields:** (all optional)
+- `name` - Update name
+- `url` - Update connection URL
+- `username` - Update username
+- `password` - Update password (will be re-encrypted)
+- `databaseName` - Update database name
+- `connectionPoolSize` - Update connection pool size
+- `connectionTimeout` - Update connection timeout
+- `sslEnabled` - Update SSL enabled flag
+- `sslConfig` - Update SSL configuration
+- `queryTimeout` - Update query timeout
+- `retryConfig` - Update retry configuration
+- `status` - Update status
+- `metadata` - Update metadata
+
+### DELETE /api/v1/projects/:id/graph-rag/:id - Delete Graph RAG Configuration
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/graph-rag/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Vector RAG Configurations
+
+### POST /api/v1/projects/:id/vector-rag - Create Vector RAG Configuration
+
+#### Qdrant Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/vector-rag" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Qdrant Vector Database",
+    "databaseType": "qdrant",
+    "url": "http://localhost:6333",
+    "apiKey": "your-api-key",
+    "databaseName": "default",
+    "collectionName": "documents",
+    "dimensions": 1536,
+    "distanceMetric": "cosine",
+    "connectionPoolSize": 10,
+    "connectionTimeout": 30,
+    "sslEnabled": false,
+    "sslConfig": {},
+    "queryTimeout": 60,
+    "retryConfig": {
+      "maxRetries": 3,
+      "backoffStrategy": "exponential"
+    },
+    "status": "active",
+    "metadata": {
+      "version": "1.7.0",
+      "description": "Production Qdrant instance"
+    }
+  }'
+```
+
+#### Pinecone Example
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/vector-rag" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Pinecone Vector Database",
+    "databaseType": "pinecone",
+    "url": "https://api.pinecone.io",
+    "apiKey": "your-pinecone-api-key",
+    "databaseName": "my-project",
+    "collectionName": "my-index",
+    "dimensions": 1536,
+    "distanceMetric": "cosine",
+    "connectionPoolSize": 10,
+    "connectionTimeout": 30,
+    "sslEnabled": true,
+    "sslConfig": {},
+    "queryTimeout": 60,
+    "retryConfig": {
+      "maxRetries": 3,
+      "backoffStrategy": "exponential"
+    },
+    "status": "active",
+    "metadata": {
+      "environment": "us-west1-gcp",
+      "podType": "s1.x1"
+    }
+  }'
+```
+
+**Request Fields:**
+- `name` (required) - Name of the Vector RAG configuration
+- `databaseType` (required) - Database type: "qdrant", "pinecone", "weaviate", "chroma", "milvus"
+- `url` (required) - Connection URL
+- `apiKey` (required) - API key (will be encrypted)
+- `databaseName` (optional) - Database name
+- `collectionName` (optional) - Collection/index name
+- `dimensions` (required) - Vector dimensions (e.g., 1536 for OpenAI embeddings)
+- `distanceMetric` (optional) - Distance metric: "cosine", "euclidean", "dot" (default: "cosine")
+- `connectionPoolSize` (optional) - Connection pool size
+- `connectionTimeout` (optional) - Connection timeout in seconds
+- `sslEnabled` (optional) - Whether SSL is enabled (default: false)
+- `sslConfig` (optional) - SSL configuration
+- `queryTimeout` (optional) - Query timeout in seconds
+- `retryConfig` (optional) - Retry configuration
+- `status` (optional) - Status: "active", "inactive" (default: "active")
+- `metadata` (optional) - Additional metadata
+
+### GET /api/v1/projects/:id/vector-rag - List Vector RAG Configurations
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/vector-rag?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/vector-rag/active - Get Active Vector RAG Configuration
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/vector-rag/active" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/vector-rag/:id - Get Vector RAG Configuration by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/vector-rag/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/vector-rag/:id - Update Vector RAG Configuration
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/vector-rag/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "name": "Updated Qdrant Config",
+    "url": "http://new-host:6333",
+    "apiKey": "new-api-key",
+    "collectionName": "updated_collection",
+    "connectionPoolSize": 20,
+    "status": "active"
+  }'
+```
+
+**Request Fields:** (all optional)
+- `name` - Update name
+- `url` - Update connection URL
+- `apiKey` - Update API key (will be re-encrypted)
+- `databaseName` - Update database name
+- `collectionName` - Update collection name
+- `dimensions` - Update vector dimensions
+- `distanceMetric` - Update distance metric
+- `connectionPoolSize` - Update connection pool size
+- `connectionTimeout` - Update connection timeout
+- `sslEnabled` - Update SSL enabled flag
+- `sslConfig` - Update SSL configuration
+- `queryTimeout` - Update query timeout
+- `retryConfig` - Update retry configuration
+- `status` - Update status
+- `metadata` - Update metadata
+
+### DELETE /api/v1/projects/:id/vector-rag/:id - Delete Vector RAG Configuration
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/vector-rag/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Database Sync Audit Trails
+
+### POST /api/v1/projects/:id/sync-audit-trails - Create Sync Audit Trail
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/sync-audit-trails" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "databaseConfigID": 456,
+    "syncType": "full",
+    "status": "completed",
+    "recordsProcessed": 1000,
+    "startTime": "2024-01-01T00:00:00Z",
+    "endTime": "2024-01-01T01:00:00Z"
+  }'
+```
+
+### GET /api/v1/projects/:id/sync-audit-trails - List Sync Audit Trails
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/sync-audit-trails?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/sync-audit-trails/latest - Get Latest Sync Audit Trail
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/sync-audit-trails/latest?databaseConfigID=456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/sync-audit-trails/by-status - Get Trails by Status
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/sync-audit-trails/by-status?status=completed" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/sync-audit-trails/:id - Get Sync Audit Trail by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/sync-audit-trails/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### PUT /api/v1/projects/:id/sync-audit-trails/:id - Update Sync Audit Trail
+```bash
+curl -X PUT "http://localhost:8080/api/v1/projects/123/sync-audit-trails/456" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "status": "failed",
+    "errorMessage": "Connection timeout"
+  }'
+```
+
+---
+
+## Project Configuration Snapshots
+
+### POST /api/v1/projects/:id/config-snapshots - Create Configuration Snapshot
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/config-snapshots" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "snapshotName": "Production Config v1.0",
+    "description": "Production configuration snapshot",
+    "configData": {
+      "aiModels": [],
+      "databases": [],
+      "categories": []
+    }
+  }'
+```
+
+### GET /api/v1/projects/:id/config-snapshots - List Configuration Snapshots
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/config-snapshots?limit=20&offset=0" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/config-snapshots/latest - Get Latest Snapshot
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/config-snapshots/latest" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### GET /api/v1/projects/:id/config-snapshots/:id - Get Snapshot by ID
+```bash
+curl -X GET "http://localhost:8080/api/v1/projects/123/config-snapshots/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### DELETE /api/v1/projects/:id/config-snapshots/:id - Delete Snapshot
+```bash
+curl -X DELETE "http://localhost:8080/api/v1/projects/123/config-snapshots/456" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+---
+
+## Schedule Setup
+
+### POST /api/v1/projects/:id/schedule-setup - Schedule Setup
+```bash
+curl -X POST "http://localhost:8080/api/v1/projects/123/schedule-setup" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "schedules": [
+      {
+        "name": "Daily Sync",
+        "cronExpression": "0 0 * * *",
+        "enabled": true
+      }
+    ]
+  }'
+```
+
+---
+
+## Notes
+
+1. **Replace placeholders:**
+   - `YOUR_JWT_TOKEN` - Your authentication token
+   - `123` - Project ID
+   - `456`, `789`, etc. - Resource IDs
+   - `http://localhost:8080` - Your server URL
+
+2. **Pagination:**
+   - Most list endpoints support `limit` and `offset` query parameters
+   - Default limit is usually 20
+
+3. **Authentication:**
+   - All endpoints except `/health` require authentication
+   - Token should be included in `Authorization: Bearer <token>` header
+
+4. **Request IDs:**
+   - Optional `X-Request-ID` header can be included for request tracking
+
+5. **Error Responses:**
+   - 400 Bad Request - Invalid input
+   - 401 Unauthorized - Missing or invalid token
+   - 404 Not Found - Resource not found
+   - 500 Internal Server Error - Server error
+
